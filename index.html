@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나만의 색 연구소</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--text:#2b2622;--sub:#7a7069;--line:#e6ded3;--accent:#d9622b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1917;--card:#292524;--text:#f3ede6;--sub:#a8a095;--line:#403a35;--accent:#f08a54;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1917;--card:#292524;--text:#f3ede6;--sub:#a8a095;--line:#403a35;--accent:#f08a54;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 12px;font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.step{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;font-size:.75rem;padding:2px 10px;margin-right:6px}
+.tubes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.tube{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:.68rem;line-height:1.25;text-align:center}
+.tube i{width:30px;height:24px;border-radius:6px;border:1px solid rgba(128,128,128,.5)}
+canvas{width:100%;height:auto;display:block;border-radius:14px;touch-action:manipulation;cursor:pointer;background:#d9cbb4}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.sw{height:84px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:flex-end;padding:8px;font-size:.8rem}
+.sw span{background:rgba(255,255,255,.85);color:#222;border-radius:6px;padding:1px 8px}
+.score{font-size:1.2rem;font-weight:700;margin:8px 0 4px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on{background:var(--text);color:var(--bg)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#hint{margin:8px 0 0;font-weight:600}
+.recipe{background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.92rem}
+.pl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.88rem}
+.pl i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none}
+.pl span{flex:1}
+.pl button{padding:3px 10px;font-size:.8rem}
+ul.check{padding-left:0;list-style:none;margin:8px 0}
+ul.check li{margin:6px 0}
+label{display:block;font-size:.85rem;color:var(--sub);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+textarea{min-height:100px;resize:vertical}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.chip{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.chip .c{height:90px}
+.chip .t{padding:10px}
+.chip b{display:block}
+.chip small{color:var(--sub);display:block;margin-top:4px}
+.chip .q{font-size:.78rem;color:var(--accent);margin-top:6px}
+.chip .a{font-size:.88rem;margin-top:2px;white-space:pre-wrap}
+.hide{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.hide{display:none}
+.modal .box{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:340px}
+.soc{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.lk{padding:3px 10px;font-size:.85rem}
+.lk.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cm{font-size:.8rem;margin-top:6px}
+.cm b{display:inline;font-weight:600}
+.cm.pend{color:var(--sub);font-style:italic}
+.cin{display:flex;gap:6px;margin-top:6px}
+.cin input{flex:1;padding:6px 8px;font-size:.82rem}
+.cin button{padding:4px 8px;font-size:.8rem}
+#gate{max-width:420px;margin:8vh auto 0}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:.88rem;color:var(--sub)}
+.who button{padding:3px 10px;font-size:.8rem}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cats button{padding:5px 10px;font-size:.85rem}
+.qs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:8px}
+.qs button{text-align:left;font-size:.88rem;padding:8px 10px}
+.qs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#qSel{background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:600;font-size:.92rem}
+#gstat{font-size:.85rem;margin:0 0 10px}
+@media (max-width:480px){.tubes{grid-template-columns:repeat(4,1fr)}}
+
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.lnk{display:inline-block;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.lnk.hide{display:none}
+.srow{display:grid;grid-template-columns:110px 1fr 24px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.srow i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.tube.sel{outline:2px solid var(--accent)}
+.tube.done{box-shadow:0 0 0 3px #2e9e4f}
+.tube.done span{color:#2e9e4f;font-weight:700}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.figs figure{margin:0;text-align:center;font-size:.85rem;font-weight:600}
+.figs svg{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);isolation:isolate}
+.figs figcaption{margin-top:4px}
+.steps2 div{margin:4px 0}
+.dd{position:relative}
+.ddbtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;font-size:.92rem}
+.ddbtn span:first-child{flex:1}
+.ddlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:260px;overflow-y:auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ddlist .grp{position:sticky;top:0;background:var(--bg);padding:5px 12px;font-size:.78rem;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line)}
+.ddlist button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:9px 12px;font-size:.88rem;background:transparent}
+.ddlist button.on{background:var(--accent);color:#fff}
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.9rem}
+.info ul{margin:6px 0 0;padding-left:18px}
+.info li{margin:5px 0}
+.gcap{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:700}
+.gcap small{display:block;font-weight:500;color:var(--text);margin-top:2px;font-size:.92rem}
+.mixbox{position:relative;overflow:hidden}
+.dz{position:absolute;inset:0;pointer-events:none}
+.drop{position:absolute;width:16px;height:24px;border-radius:50%/60% 60% 40% 40%;border:1px solid rgba(0,0,0,.3);left:50%;top:-30px;transform:translateX(-50%);transition:top .33s ease-in}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.five button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;font-size:.78rem}
+.five i{width:30px;height:26px;border-radius:6px;border:1px solid rgba(128,128,128,.5)}
+.gprog{font-weight:700;margin-bottom:8px}
+.gmsg{margin:6px 0 0;font-weight:600;min-height:1.5em}
+.ck{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:.85rem;color:var(--text);cursor:pointer}
+.ck input{width:18px;height:18px;margin:0}
+.notice{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.85rem}
+.chip .btns{margin-top:8px}
+.chip .btns button{padding:3px 10px;font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<div class="hd">
+<div><h1>🎨 나만의 색 연구소</h1>
+<p class="sub">아크릴 물감 12색으로 색을 섞고, 나만의 컬러칩에 이야기를 붙여 봐요.</p></div>
+<a id="hubBtn" class="lnk hide" href="#">🏠 허브로 돌아가기</a>
+</div>
+<section>
+<h2><span class="step">1단계</span>삼원색으로 색 만들기 게임</h2>
+<div class="info">
+<b>💡 빛의 삼원색은 RGB, 인쇄에서는 CMYK!</b>
+<div class="figs">
+<figure><svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="빛의 삼원색 RGB: 빨강 초록 파랑이 겹치면 흰색"><rect width="200" height="180" fill="#000"/><circle cx="80" cy="70" r="46" fill="#ff0000" style="mix-blend-mode:screen"/><circle cx="120" cy="70" r="46" fill="#00ff00" style="mix-blend-mode:screen"/><circle cx="100" cy="106" r="46" fill="#0000ff" style="mix-blend-mode:screen"/><text x="46" y="38" fill="#fff" font-size="15" font-weight="700" font-family="sans-serif">R</text><text x="146" y="38" fill="#fff" font-size="15" font-weight="700" font-family="sans-serif">G</text><text x="94" y="172" fill="#fff" font-size="15" font-weight="700" font-family="sans-serif">B</text></svg><figcaption>RGB (빛) · 겹치면 밝아져서 ⚪ 흰색</figcaption></figure>
+<figure><svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="인쇄의 CMYK: 시안 마젠타 옐로우가 겹치면 검정에 가까워짐"><rect width="200" height="180" fill="#fff"/><circle cx="80" cy="70" r="46" fill="#00aeef" style="mix-blend-mode:multiply"/><circle cx="120" cy="70" r="46" fill="#ec008c" style="mix-blend-mode:multiply"/><circle cx="100" cy="106" r="46" fill="#fff200" style="mix-blend-mode:multiply"/><text x="44" y="38" fill="#222" font-size="15" font-weight="700" font-family="sans-serif">C</text><text x="146" y="38" fill="#222" font-size="15" font-weight="700" font-family="sans-serif">M</text><text x="94" y="172" fill="#222" font-size="15" font-weight="700" font-family="sans-serif">Y</text><circle cx="172" cy="152" r="16" fill="#111"/><text x="166" y="158" fill="#fff" font-size="15" font-weight="700" font-family="sans-serif">K</text></svg><figcaption>CMYK (잉크) · 겹치면 어두워져서 ⚫ 검정</figcaption></figure>
+</div>
+<p class="sub" style="margin:8px 0 0">K는 검정이에요. 세 가지만 섞으면 깨끗한 검정이 안 돼서 따로 써요.</p>
+</div>
+<p class="sub">아래 물감 5개를 섞어서 목표색 10개를 모두 만들어 보세요. 흰색은 밝게, 검정은 어둡게 해 줘요. 실제 물감과는 조금 달라도 괜찮아요.<br>어려우면 💡힌트를 눌러요. 힌트는 누를수록 자세하게 나와요.</p>
+<div class="gprog" id="gprog"></div>
+<div class="tubes" id="tg0"></div>
+<div class="five" id="pt0"></div>
+<div class="pk">
+<div class="sw" id="t0"><span id="t0n">목표색</span></div>
+<div class="sw mixbox" id="m0"><span id="m0n">내가 섞은 색</span><div id="dz0" class="dz"></div></div>
+</div>
+<div class="gcap"><span id="gcapT">목표를 골라 주세요</span><small id="gcapS"></small></div>
+<div class="recipe" id="rc0">아직 섞은 물감이 없어요. 물감을 눌러 한 방울씩 넣어 보세요.</div>
+<div class="score" id="sc0">일치도 0%</div>
+<div class="bar"><i id="bar0"></i></div>
+<div id="msg0" class="gmsg"></div>
+<div class="btns">
+<button id="undo0">↩ 되돌아가기</button>
+<button id="clr0">🧽 비우기</button>
+<button id="hintBtn0">💡 힌트</button>
+</div>
+</section>
+
+<section>
+<h2><span class="step">2단계</span>팔레트에서 색 섞기</h2>
+<div class="sub steps2"><div>① 물감을 누르면 "섞는 자리"에 짜지면서 바로 섞여요.</div><div>② 마음에 드는 색이 되면 오른쪽 빈 동그라미를 눌러 덜어놓아요. (섞는 자리에는 색이 그대로 남아요)</div><div>③ 덜어놓은 색을 누르면 한 방울 분량이 섞는 자리로 들어와요.</div><div>실수하면 "되돌아가기"를 눌러요.</div></div>
+<div class="tubes" id="tubes"></div>
+<canvas id="cv" width="680" height="380"></canvas>
+<div id="hint">섞는 자리가 비어 있어요. 물감을 눌러 짜 보세요.</div>
+<div class="btns">
+<button id="modeClean" class="on">✨ 깨끗하게 섞기</button>
+<button id="modeMarble">🌀 마블링 섞기</button>
+<button id="undo">↩ 되돌아가기</button>
+<button id="pick" class="p">🎯 이 색으로 정하기</button>
+<button id="addSlot">➕ 덜어놓는 자리 추가</button>
+<button id="removeSlot">➖ 덜어놓는 자리 빼기</button>
+<button id="clearMix">섞는 자리 비우기</button>
+<button id="wipe">🧽 전부 닦기</button>
+<button id="tgl">🏁 목표색 도전 (랜덤)</button>
+<button id="newT" class="hide">🎲 새 목표색 (랜덤)</button>
+</div>
+<div id="plist"></div>
+<div class="pk">
+<div class="sw" id="target" style="display:none"><span>목표색</span></div>
+<div class="sw" id="mine"><span>내가 정한 색</span></div>
+</div>
+<div id="scoreBox" class="hide">
+<div class="score" id="score">일치도 0%</div>
+<div class="bar"><i id="barI"></i></div>
+<div id="msg" class="sub" style="margin-top:6px"></div>
+</div>
+</section>
+
+<section>
+<h2><span class="step">3단계</span>진짜 물감으로 컬러칩 만들기</h2>
+<p class="sub" style="margin-bottom:6px">화면에서 쓴 물감의 순서와 양을 떠올리며 실제 팔레트에서 섞어 보세요. 종이에 칠한 색은 화면과 어떻게 다른가요?</p>
+<div class="recipe" id="recipe">먼저 색을 만들고 "이 색으로 정하기"를 눌러 보세요.</div>
+<ul class="check">
+<li><label style="display:inline;color:var(--text)"><input type="checkbox"> 물감을 팔레트 한쪽에 짜기</label></li>
+<li><label style="display:inline;color:var(--text)"><input type="checkbox"> 붓으로 섞어 종이에 칠해 보기</label></li>
+<li><label style="display:inline;color:var(--text)"><input type="checkbox"> 마르면 색이 어떻게 변했는지 관찰하기</label></li>
+<li><label style="display:inline;color:var(--text)"><input type="checkbox"> 컬러칩에 번호를 적고 오려 붙이기</label></li>
+</ul>
+</section>
+
+<section>
+<h2><span class="step">4단계</span>색에 이야기 붙여 이름 짓기</h2>
+<div class="sw" id="nameSw" style="height:60px;margin-bottom:6px"></div>
+<label for="nm">색 이름 (예: 비 그친 뒤 놀이터 벤치)</label>
+<input type="text" id="nm" maxlength="30" placeholder="내 색의 이름">
+<label>추억 질문 고르기 — 이 색을 보면 떠오르는 질문 하나를 골라 보세요</label>
+<div class="dd" id="dd">
+<button type="button" class="ddbtn" id="ddBtn"><span id="ddTxt">질문을 골라 보세요</span><span id="ddAr">▾</span></button>
+<div class="ddlist hide" id="ddList"></div>
+</div>
+<div class="btns" style="margin-top:8px"><button id="rnd">🎲 무작위 질문</button></div>
+<label for="ans">내 이야기</label>
+<textarea id="ans" maxlength="400" placeholder="질문을 고른 뒤 떠오르는 장면, 기억, 감정을 적어 보세요."></textarea>
+<div class="btns"><button class="p" id="save">컬러칩 저장하기</button></div>
+</section>
+
+<section>
+<h2>🖼️ 내 컬러칩 모음</h2>
+<p class="sub" id="store"></p>
+<div class="btns" style="margin:0 0 12px">
+<button id="saveSel" class="p">🖼️ 컬러칩 저장</button>
+<button id="selAll">전체 선택</button>
+<button id="selNone">전체 해제</button>
+</div>
+<p class="sub" id="selHint">저장할 컬러칩을 아래에서 체크한 뒤 '컬러칩 저장'을 눌러 주세요. 체크한 개수만큼 이미지가 따로 저장돼요.</p>
+<div class="gal" id="gal"></div>
+<p class="sub" id="empty">아직 저장한 컬러칩이 없어요.</p>
+</section>
+</main>
+<div id="dlg" class="modal hide" style="z-index:80">
+<div class="box" style="text-align:center">
+<p id="dlgMsg" style="font-size:1rem;line-height:1.6;margin:6px 0 14px;white-space:pre-line"></p>
+<div class="btns" style="justify-content:center;margin-top:0"><button class="p" id="dlgYes">확인</button><button id="dlgNo" class="hide">아니요</button></div>
+</div>
+</div>
+<div id="okPop" class="modal hide">
+<div class="box" style="text-align:center">
+<div style="font-size:3rem;line-height:1.2">🎉</div>
+<h2 id="okT">성공!</h2>
+<p class="sub" id="okM" style="font-size:1rem;color:var(--text)"></p>
+<div class="btns" style="justify-content:center"><button class="p" id="okNext">다음 색 도전 ▶</button><button id="okClose">닫기</button></div>
+</div>
+</div>
+<script>
+/* ★ 허브 주소를 넣으면 "허브로 돌아가기" 버튼이 나타나요. 예: "https://내아이디.github.io/art-hub/" */
+var HUB_URL="";
+
+
+/* ---------- 화면 안 대화상자 (alert/confirm 대신) ---------- */
+var dlgYesCb=null;
+function uiAlert(msg){
+  document.getElementById("dlgMsg").textContent=msg;
+  document.getElementById("dlgNo").classList.add("hide");
+  document.getElementById("dlgYes").textContent="확인";
+  dlgYesCb=null;document.getElementById("dlg").classList.remove("hide");
+}
+function uiConfirm(msg,onYes){
+  document.getElementById("dlgMsg").textContent=msg;
+  document.getElementById("dlgNo").classList.remove("hide");
+  document.getElementById("dlgYes").textContent="예, 지울게요";
+  dlgYesCb=onYes;document.getElementById("dlg").classList.remove("hide");
+}
+document.getElementById("dlgYes").addEventListener("click",function(){
+  var cb=dlgYesCb;dlgYesCb=null;document.getElementById("dlg").classList.add("hide");if(cb)cb();
+});
+document.getElementById("dlgNo").addEventListener("click",function(){dlgYesCb=null;document.getElementById("dlg").classList.add("hide")});
+
+/* ---------- 마블링 ---------- */
+var marble=false,stirring=false,slx=0,sly=0;
+function avgColor(){var a=[0,0,0];dabs.forEach(function(d){a[0]+=d.c[0];a[1]+=d.c[1];a[2]+=d.c[2]});return a.map(function(v){return Math.round(v/dabs.length)})}
+function setModeUI(m){
+  marble=m;cv.style.touchAction=m?"none":"manipulation";
+  document.getElementById("modeClean").className=m?"":"on";
+  document.getElementById("modeMarble").className=m?"on":"";
+}
+document.getElementById("modeClean").addEventListener("click",function(){setModeUI(false);say("깨끗하게 섞기 모드예요. 물감을 짜면 바로 고르게 섞여요.")});
+document.getElementById("modeMarble").addEventListener("click",function(){setModeUI(true);say("마블링 모드예요. 물감을 여러 번 짜고, 섞는 자리를 손가락으로 문질러 저어 보세요. 많이 저을수록 고르게 섞여요.")});
+function stir(x,y,vx,vy){
+  var R=34,near=[];
+  dabs.forEach(function(d){var dd=dist(d.x,d.y,x,y);if(dd<R)near.push([d,1-dd/R])});
+  if(!near.length)return;
+  var avg=[0,0,0];near.forEach(function(n){for(var k=0;k<3;k++)avg[k]+=n[0].c[k]/near.length});
+  var out=near.map(function(n){
+    var d=n[0],w=n[1],ux=d.x-vx*1.3*w,uy=d.y-vy*1.3*w,best=null,bd=1e9;
+    for(var i=0;i<dabs.length;i++){var e=dabs[i],q=(e.x-ux)*(e.x-ux)+(e.y-uy)*(e.y-uy);if(q<bd){bd=q;best=e}}
+    return best.c.slice();
+  });
+  near.forEach(function(n,i){
+    var d=n[0],w=n[1];
+    for(var k=0;k<3;k++)d.c[k]=d.c[k]*(1-0.55*w)+out[i][k]*0.55*w+(avg[k]-d.c[k])*0.03*w;
+  });
+}
+/* ---------- 팔레트 ---------- */
+var P=[
+{n:"흰색",f:"티타늄 화이트",c:[255,255,255]},
+{n:"검정",f:"블랙",c:[10,10,10]},
+{n:"번트시에나",f:"번트 시에나",c:[148,64,35]},
+{n:"카민",f:"카민",c:[175,40,50]},
+{n:"버밀리온",f:"버밀리온",c:[243,80,40]},
+{n:"옐로오커",f:"옐로 오커",c:[219,163,66]},
+{n:"옐로딥",f:"퍼머넌트 옐로 딥",c:[246,168,35]},
+{n:"레몬옐로",f:"레몬 옐로",c:[253,233,40]},
+{n:"라이트그린",f:"퍼머넌트 그린 라이트",c:[80,185,70]},
+{n:"비리디언",f:"비리디언 휴",c:[10,64,45]},
+{n:"코발트블루",f:"코발트 블루 휴",c:[10,90,165]},
+{n:"프탈로블루",f:"프탈로 시아닌 블루",c:[28,65,105]}
+];
+var W=680,H=380,CX=340,CY=195,RX=318,RY=165,MX=150,MY=190,MR=70,N=400;
+var SLOTS=[[300,105],[405,100],[510,112],[590,175],[555,265],[450,290],[340,292],[300,200],[400,195],[495,200],[255,160],[250,245]];
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var dabs=[],drops=[],hist=[];
+var puddles=[],comp=zeros(),mixTotal=0,slotCount=4;
+var picked=null,pickRecipe="-",target=null,challenge=false;
+function zeros(){return P.map(function(){return 0})}
+function css(c){return "rgb("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+")"}
+function hex(c){return "#"+c.map(function(v){return ("0"+Math.round(v).toString(16)).slice(-2)}).join("").toUpperCase()}
+function fmt(v){return String(Math.round(v*10)/10)}
+function compText(c){var t=[];c.forEach(function(v,i){if(v>0.04)t.push(P[i].n+" "+fmt(v))});return t.join(" + ")||"-"}
+function dist(a,b,c,d){return Math.sqrt((a-c)*(a-c)+(b-d)*(b-d))}
+function colorOf(cm){
+  var tw=0,i,ch;for(i=0;i<cm.length;i++)tw+=cm[i];
+  if(!tw)return [0,0,0];
+  var out=[];
+  for(ch=0;ch<3;ch++){
+    var g=0,l=0;
+    for(i=0;i<cm.length;i++){var w=cm[i]/tw;g+=w*Math.log(P[i].c[ch]+1);l+=w*P[i].c[ch]}
+    out.push(0.7*(Math.exp(g)-1)+0.3*l);
+  }
+  return out.map(function(v){return Math.max(0,Math.min(255,Math.round(v)))});
+}
+for(var i=0;i<N;i++){
+  var r=MR*Math.sqrt((i+.5)/N),a=i*2.39996;
+  dabs.push({x:MX+Math.cos(a)*r,y:MY+Math.sin(a)*r,c:[0,0,0]});
+}
+function snap(){
+  hist.push(JSON.stringify({comp:comp,mixTotal:mixTotal,slotCount:slotCount,puddles:puddles,marble:marble,dc:dabs.map(function(d){return d.c.map(Math.round)})}));
+  if(hist.length>60)hist.shift();
+}
+function undo(){
+  if(!hist.length){say("되돌릴 동작이 없어요.");return}
+  var s=JSON.parse(hist.pop());
+  comp=s.comp;mixTotal=s.mixTotal;slotCount=s.slotCount;puddles=s.puddles;
+  var g=colorOf(comp);
+  dabs.forEach(function(d,i){d.c=(s.marble&&s.dc&&s.dc[i])?s.dc[i].slice():g.slice()});
+  setModeUI(!!s.marble);
+  renderList();say("한 단계 되돌렸어요.");
+}
+function say(t){document.getElementById("hint").textContent=t}
+function addToMix(add,w){
+  var first=mixTotal===0;
+  snap();
+  mixTotal+=w;
+  for(var i=0;i<comp.length;i++)comp[i]+=add[i];
+  var ac=colorOf(add);
+  if(first){dabs.forEach(function(d){d.c=ac.slice()})}
+  else{
+    var f=w/mixTotal,a=Math.random()*6.28,cx=MX+Math.cos(a)*MR*0.7,cy=MY+Math.sin(a)*MR*0.7;
+    var s=dabs.slice().sort(function(p,q){return dist(p.x,p.y,cx,cy)-dist(q.x,q.y,cx,cy)});
+    for(var k=0;k<Math.round(f*N);k++)s[k].c=ac.slice();
+  }
+  say(marble?"마블링 모드예요! 섞는 자리를 손가락으로 문질러 저어 보세요. 조금만 저으면 줄무늬가 남아요.":"섞였어요! 마음에 들면 오른쪽 빈 동그라미를 눌러 덜어놓아요.");
+}
+function clearMix(){mixTotal=0;comp=zeros();dabs.forEach(function(d){d.c=[0,0,0]})}
+var tb=document.getElementById("tubes");
+P.forEach(function(p,i){
+  var b=document.createElement("button");b.className="tube";
+  var s=document.createElement("i");s.style.background=css(p.c);
+  var t=document.createElement("span");t.textContent=p.f;
+  b.appendChild(s);b.appendChild(t);
+  b.addEventListener("click",function(){
+    var r=b.getBoundingClientRect(),cr=cv.getBoundingClientRect();
+    var x0=(r.left+r.width/2-cr.left)/cr.width*W;
+    drops.push({i:i,x0:Math.max(20,Math.min(W-20,x0)),x1:MX+(Math.random()-.5)*50,y1:MY+(Math.random()-.5)*50,t:0});
+  });
+  tb.appendChild(b);
+});
+function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener("pointerdown",function(e){
+  var p=pos(e);
+  for(var i=0;i<slotCount;i++){
+    if(dist(p[0],p[1],SLOTS[i][0],SLOTS[i][1])<32){
+      if(puddles[i]){
+        var u=puddles[i],add=u.comp.map(function(v){return v/u.w});
+        addToMix(add,1);say((i+1)+"번 색을 한 방울 가져왔어요.");
+      }else{
+        if(!mixTotal){say("섞는 자리가 비어 있어요. 먼저 물감을 짜 주세요.");return}
+        snap();
+        puddles[i]={w:mixTotal,comp:comp.slice()};
+        if(marble){var pk=[];for(var q2=0;q2<30;q2++){pk.push(dabs[Math.floor(Math.random()*dabs.length)].c.map(Math.round))}puddles[i].mc=pk;puddles[i].avg=avgColor()}
+        renderList();
+        say((i+1)+"번 자리에 덜어놓았어요! 섞는 자리에는 같은 색이 남아 있어서 이어서 섞을 수 있어요.");
+      }
+      return;
+    }
+  }
+  if(marble&&mixTotal&&dist(p[0],p[1],MX,MY)<MR+15){snap();stirring=true;slx=p[0];sly=p[1];try{cv.setPointerCapture(e.pointerId)}catch(x){}}
+});
+cv.addEventListener("pointermove",function(e){
+  if(!stirring)return;
+  var p=pos(e),vx=p[0]-slx,vy=p[1]-sly;
+  if(Math.sqrt(vx*vx+vy*vy)<2)return;
+  stir(p[0],p[1],vx,vy);slx=p[0];sly=p[1];
+});
+cv.addEventListener("pointerup",function(){stirring=false});
+cv.addEventListener("pointercancel",function(){stirring=false});
+document.getElementById("undo").addEventListener("click",undo);
+document.getElementById("addSlot").addEventListener("click",function(){
+  if(slotCount>=SLOTS.length){say("자리는 최대 "+SLOTS.length+"개예요.");return}
+  snap();slotCount++;say("덜어놓는 자리가 하나 늘었어요. ("+slotCount+"개)");
+});
+document.getElementById("removeSlot").addEventListener("click",function(){
+  if(slotCount<=1){say("덜어놓는 자리는 최소 1개가 필요해요.");return}
+  var i=slotCount-1;
+  function doRemove(){
+    snap();puddles.splice(i);slotCount--;renderList();
+    say("덜어놓는 자리를 하나 뺐어요. ("+slotCount+"개)");
+  }
+  if(puddles[i])uiConfirm("진짜 지우시겠습니까?\n"+(i+1)+"번 자리에 덜어놓은 색도 함께 사라져요.",doRemove);
+  else doRemove();
+});
+document.getElementById("pick").addEventListener("click",function(){
+  if(!mixTotal){say("섞는 자리에 색이 없어요. 덜어놓은 색 옆의 [정하기]를 눌러도 돼요.");return}
+  setPicked(marble?avgColor():colorOf(comp),compText(comp)+(marble?" (마블링 평균색)":""));say("내 색으로 정했어요! 아래로 내려가 컬러칩을 만들어 보세요.");
+});
+document.getElementById("clearMix").addEventListener("click",function(){snap();clearMix();say("섞는 자리를 비웠어요.")});
+document.getElementById("wipe").addEventListener("click",function(){snap();puddles=[];drops=[];clearMix();renderList();say("팔레트를 모두 닦았어요.")});
+function renderList(){
+  var box=document.getElementById("plist");box.textContent="";
+  puddles.forEach(function(p,i){
+    if(!p)return;
+    var row=document.createElement("div");row.className="pl";
+    var sw=document.createElement("i");sw.style.background=css(p.avg||colorOf(p.comp));
+    var tx=document.createElement("span");tx.textContent=(i+1)+"번 색: "+compText(p.comp);
+    var bt=document.createElement("button");bt.textContent="정하기";
+    bt.addEventListener("click",function(){setPicked(p.avg||colorOf(p.comp),compText(p.comp)+(p.mc?" (마블링 평균색)":""))});
+    row.appendChild(sw);row.appendChild(tx);row.appendChild(bt);box.appendChild(row);
+  });
+}
+function setPicked(c,rt){
+  picked=c;pickRecipe=rt;
+  var m=document.getElementById("mine");m.style.background=css(c);m.firstChild.textContent=hex(c);
+  document.getElementById("nameSw").style.background=css(c);
+  document.getElementById("recipe").textContent="내 색의 비율: "+rt+"  ("+hex(c)+")";
+  if(challenge&&target){
+    var d=Math.sqrt(Math.pow(c[0]-target[0],2)+Math.pow(c[1]-target[1],2)+Math.pow(c[2]-target[2],2)),s=Math.round(100*(1-Math.min(1,d/200)));
+    document.getElementById("score").textContent="일치도 "+s+"%";
+    document.getElementById("barI").style.width=s+"%";
+    document.getElementById("msg").textContent=s>=92?"🎉 거의 똑같아요! 어떤 물감을 썼는지 기억해 두세요.":s>=75?"가까워요! 한 가지 색을 조금만 더 섞어 볼까요?":"아직 멀어요. 목표색이 따뜻한지 차가운지, 밝은지 어두운지 먼저 살펴봐요.";
+  }
+}
+function newTarget(){
+  var prev=target,tries=0;
+  do{
+    var n=2+Math.floor(Math.random()*2),pool=P.map(function(_,i){return i}),cm=zeros();
+    for(var k=0;k<n;k++){var j=Math.floor(Math.random()*pool.length),i=pool.splice(j,1)[0];cm[i]=1+Math.floor(Math.random()*3)}
+    target=colorOf(cm);tries++;
+  }while(prev&&Math.sqrt(Math.pow(prev[0]-target[0],2)+Math.pow(prev[1]-target[1],2)+Math.pow(prev[2]-target[2],2))<45&&tries<30);
+  document.getElementById("target").style.background=css(target);
+  document.getElementById("score").textContent="일치도 0%";document.getElementById("barI").style.width="0";
+  document.getElementById("msg").textContent="새 목표색이 랜덤으로 나왔어요!";
+}
+document.getElementById("tgl").addEventListener("click",function(){
+  challenge=!challenge;this.className=challenge?"on":"";
+  document.getElementById("target").style.display=challenge?"flex":"none";
+  document.getElementById("scoreBox").classList.toggle("hide",!challenge);
+  document.getElementById("newT").classList.toggle("hide",!challenge);
+  document.querySelector(".pk").style.gridTemplateColumns=challenge?"1fr 1fr":"1fr";
+  if(challenge)newTarget();
+  if(challenge&&picked)setPicked(picked,pickRecipe);
+});
+document.getElementById("newT").addEventListener("click",newTarget);
+function draw(){
+  ctx.fillStyle="#d9cbb4";ctx.fillRect(0,0,W,H);
+  ctx.beginPath();ctx.ellipse(CX,CY,RX,RY,0,0,6.2832);
+  ctx.fillStyle="#f1e6d2";ctx.fill();ctx.lineWidth=6;ctx.strokeStyle="#b79a6e";ctx.stroke();
+  ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.strokeStyle="rgba(90,70,40,.5)";
+  ctx.beginPath();ctx.arc(MX,MY,MR+8,0,6.2832);ctx.stroke();
+  for(var s=0;s<slotCount;s++){ctx.beginPath();ctx.arc(SLOTS[s][0],SLOTS[s][1],30,0,6.2832);ctx.stroke()}
+  ctx.setLineDash([]);
+  ctx.fillStyle="rgba(90,70,40,.75)";ctx.font="13px sans-serif";ctx.textAlign="center";
+  ctx.fillText("섞는 자리",MX,MY+MR+26);ctx.fillText("빈 동그라미를 눌러 덜어놓기",450,158);
+  for(s=0;s<slotCount;s++){
+    var sl=SLOTS[s],p=puddles[s];
+    if(!p){ctx.fillStyle="rgba(90,70,40,.5)";ctx.font="22px sans-serif";ctx.fillText("+",sl[0],sl[1]+8);ctx.font="13px sans-serif";continue}
+    ctx.fillStyle=css(p.avg||colorOf(p.comp));
+    ctx.beginPath();ctx.arc(sl[0],sl[1],25,0,6.2832);ctx.fill();
+    for(var k=0;k<6;k++){var a=k*1.05+s;ctx.beginPath();ctx.arc(sl[0]+Math.cos(a)*20,sl[1]+Math.sin(a)*19,11,0,6.2832);ctx.fill()}
+    if(p.mc){p.mc.forEach(function(c,j){var rr=23*Math.sqrt((j+.5)/p.mc.length),aa=j*2.4;ctx.beginPath();ctx.arc(sl[0]+Math.cos(aa)*rr,sl[1]+Math.sin(aa)*rr,6,0,6.2832);ctx.fillStyle=css(c);ctx.fill()})}
+    ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(sl[0],sl[1],9,0,6.2832);ctx.fill();
+    ctx.fillStyle="#222";ctx.fillText(s+1,sl[0],sl[1]+4);
+  }
+  if(mixTotal){
+    var g=colorOf(comp),sr=0,sg=0,sb=0;
+    dabs.forEach(function(d){
+      if(!marble){d.c[0]+=(g[0]-d.c[0])*0.1;d.c[1]+=(g[1]-d.c[1])*0.1;d.c[2]+=(g[2]-d.c[2])*0.1}
+      sr+=d.c[0];sg+=d.c[1];sb+=d.c[2];
+    });
+    ctx.beginPath();ctx.arc(MX,MY,MR+6,0,6.2832);ctx.fillStyle=css([sr/N,sg/N,sb/N]);ctx.fill();
+    dabs.forEach(function(d){ctx.beginPath();ctx.arc(d.x,d.y,8,0,6.2832);ctx.fillStyle=css(d.c);ctx.fill()});
+  }
+  for(var i=drops.length-1;i>=0;i--){
+    var d=drops[i];d.t+=0.05;
+    var t=Math.min(1,d.t),x=d.x0+(d.x1-d.x0)*t,y=-10+(d.y1+10)*t*t;
+    ctx.beginPath();ctx.ellipse(x,y,9,13,0,0,6.2832);ctx.fillStyle=css(P[d.i].c);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1;ctx.stroke();
+    if(t>=1){var e=zeros();e[d.i]=1;addToMix(e,1);drops.splice(i,1)}
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ---------- 추억 질문 ---------- */
+var QS=[
+{k:"🌿 계절·자연",q:["이 색을 보면 어떤 계절이 떠오르나요? 그 계절에 있었던 일을 적어 보세요.","이 색의 하늘, 구름, 비, 눈을 본 적이 있나요? 그날 어디에 있었나요?","이 색과 닮은 꽃이나 나무, 풀이 있나요? 어디에서 봤나요?","이 색은 바닷가, 산, 공원 중 어디와 가장 닮았나요? 그곳의 기억을 적어 보세요.","이 색의 날씨 속에서 가장 기분 좋았던 하루는 언제였나요?","이 색을 닮은 노을이나 밤하늘을 본 적이 있나요?","이 색에서는 어떤 소리나 냄새가 나는 것 같나요? 언제 들었거나 맡았나요?"]},
+{k:"🏠 집·가족",q:["이 색을 보면 우리 집의 어떤 물건이나 장소가 떠오르나요?","가족 중 누군가가 입었던 옷이나 쓰던 물건과 닮은 색인가요?","할머니, 할아버지 댁에서 본 색인가요? 그곳에서의 하루를 적어 보세요.","가족과 함께한 가장 따뜻했던 순간은 이 색과 어울리나요?","우리 집 창문 밖에서 이 색을 본 적이 있나요?","어릴 적 내 방, 이불, 인형의 색과 닮았나요?","가족 여행에서 이 색을 만난 순간이 있나요?"]},
+{k:"🏫 학교·친구",q:["친구와 함께 놀던 장소에서 본 색인가요? 무슨 놀이를 했나요?","학교 운동장, 교실, 복도 중 이 색과 닮은 곳이 있나요?","친구에게 선물하거나 받았던 물건과 닮은 색인가요?","처음 학교에 온 날이나 새 학년 첫날의 기억과 어울리나요?","소풍이나 현장학습에서 이 색을 본 적이 있나요?","선생님이나 친구에게 들었던 말 중 이 색과 어울리는 말이 있나요?","친구와 크게 웃었던 날은 이 색과 어울리나요?"]},
+{k:"🍎 음식·맛",q:["이 색과 닮은 음식이나 간식은 무엇인가요? 누구와 먹었나요?","이 색을 맛으로 표현한다면 어떤 맛일까요? 그 맛을 처음 느낀 날은 언제였나요?","이 색을 보면 떠오르는 과일이나 채소가 있나요?","이 색의 음료수나 아이스크림을 먹었던 날을 기억하나요?","명절이나 생일에 먹었던 음식 중 이 색과 닮은 것이 있나요?","같이 요리하거나 만든 음식과 닮은 색인가요?"]},
+{k:"😊 감정·기분",q:["이 색은 기분이 어떤 날의 색인가요? 그 이유를 적어 보세요.","가장 신났던 순간은 이 색과 어울리나요?","속상하거나 슬펐던 날, 이 색을 닮은 무언가를 본 적이 있나요?","마음이 편안해졌던 순간은 이 색과 어울리나요?","용기를 냈던 날의 색이라면 이 색이 맞나요? 무엇에 도전했나요?","이 색은 오늘의 나, 어제의 나, 미래의 나 중 누구의 색인가요?","이 색을 가진 사람이 있다면 어떤 성격일까요? 주변에 닮은 사람이 있나요?"]},
+{k:"🧳 장소·여행",q:["이 색을 가장 많이 본 장소는 어디인가요?","여행 갔던 곳에서 이 색을 만난 기억이 있나요?","우리 동네에서 이 색이 있는 곳은 어디인가요?","놀이공원, 박물관, 수영장, 도서관 중 이 색과 닮은 곳이 있나요?","기차나 버스 창밖으로 본 풍경과 닮았나요?","꼭 다시 가고 싶은 장소의 색이라면 이 색이 맞나요?"]},
+{k:"🐾 물건·동물·꿈",q:["이 색의 물건 중 가장 아끼는 것은 무엇인가요? 어떻게 갖게 되었나요?","이 색을 가진 동물이나 곤충을 본 적이 있나요?","반려동물이나 키우던 식물과 닮은 색인가요?","꿈에서 이 색을 본 적이 있나요? 어떤 꿈이었나요?","이 색으로 된 세상이 있다면 어떤 곳일까요? 상상해서 써 보세요.","이 색의 옷을 입는다면 어디에 가고 싶나요?","이 색 이름을 가진 이야기책이나 영화가 있다면 제목은 무엇일까요?","10년 뒤의 나에게 이 색으로 편지를 쓴다면 무슨 말을 하고 싶나요?"]}
+];
+var selQ="";
+function renderQs(){
+  var list=document.getElementById("ddList");list.textContent="";
+  QS.forEach(function(g){
+    var h=document.createElement("div");h.className="grp";h.textContent=g.k;list.appendChild(h);
+    g.q.forEach(function(q){
+      var b=document.createElement("button");b.type="button";b.textContent=q;b.className=q===selQ?"on":"";
+      b.addEventListener("click",function(e){e.stopPropagation();chooseQ(q)});list.appendChild(b);
+    });
+  });
+  document.getElementById("ddTxt").textContent=selQ?"Q. "+selQ:"질문을 골라 보세요";
+}
+function toggleDD(open){
+  var l=document.getElementById("ddList"),o=(open===undefined)?l.classList.contains("hide"):open;
+  l.classList.toggle("hide",!o);document.getElementById("ddAr").textContent=o?"▴":"▾";
+}
+function chooseQ(q){selQ=q;renderQs();toggleDD(false);document.getElementById("ans").focus()}
+document.getElementById("ddBtn").addEventListener("click",function(e){e.stopPropagation();toggleDD()});
+document.addEventListener("click",function(e){if(!document.getElementById("dd").contains(e.target))toggleDD(false)});
+document.getElementById("rnd").addEventListener("click",function(){
+  var ci=Math.floor(Math.random()*QS.length),qi=Math.floor(Math.random()*QS[ci].q.length);
+  chooseQ(QS[ci].q[qi]);
+});
+renderQs();
+
+
+
+/* ---------- 1단계: 삼원색으로 색 만들기 게임 ---------- */
+var PC=[{n:"시안",c:[0,174,239]},{n:"마젠타",c:[236,0,140]},{n:"옐로우",c:[255,242,0]},{n:"흰색",c:[255,255,255]},{n:"검정",c:[10,10,10]}];
+var GR={"번트시에나":[0,1,2,1,1],"카민":[0,3,2,1,1],"버밀리온":[0,2,3,1,0],"옐로오커":[0,0,3,4,1],"옐로딥":[0,1,5,3,0],"레몬옐로":[0,0,1,1,0],"라이트그린":[2,0,2,3,1],"비리디언":[2,0,1,0,3],"코발트블루":[5,1,0,1,1],"프탈로블루":[5,2,1,0,1]};
+function mixN(a){
+  var tw=0,i;for(i=0;i<5;i++)tw+=a[i];
+  if(!tw)return null;
+  var out=[];
+  for(var ch=0;ch<3;ch++){
+    var g=0,l=0;
+    for(i=0;i<5;i++){var w=a[i]/tw;g+=w*Math.log(PC[i].c[ch]+1);l+=w*PC[i].c[ch]}
+    out.push(Math.max(0,Math.min(255,Math.round(0.7*(Math.exp(g)-1)+0.3*l))));
+  }
+  return out;
+}
+function dd3(a,b){return Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2))}
+function simPct(d){return Math.round(100*(1-Math.min(1,d/200)))}
+function sum5(a){return a.reduce(function(x,z){return x+z},0)}
+var PASS=30;
+var GOALS=[];
+P.forEach(function(p){if(GR[p.n])GOALS.push({name:p.f,rec:GR[p.n],col:mixN(GR[p.n])})});
+var A0=[0,0,0,0,0],H0=[],cur0=0,hs0=0,done0=GOALS.map(function(){return false});
+function recText(a){var t=[];a.forEach(function(v,i){if(v>0)t.push(PC[i].n+" "+v)});return t.join(" + ")}
+function left0(){return done0.filter(function(x){return !x}).length}
+function prog0(){document.getElementById("gprog").textContent="🎯 성공 "+(GOALS.length-left0())+" / "+GOALS.length+" · 남은 색 "+left0()+"개"}
+function chips0(){
+  var tg=document.getElementById("tg0");tg.textContent="";
+  GOALS.forEach(function(g,i){
+    var b=document.createElement("button");b.className="tube"+(i===cur0?" sel":"")+(done0[i]?" done":"");
+    var sw=document.createElement("i");sw.style.background=css(g.col);
+    var t=document.createElement("span");t.textContent=(done0[i]?"✓ ":"")+g.name;
+    b.appendChild(sw);b.appendChild(t);b.addEventListener("click",function(){select0(i)});tg.appendChild(b);
+  });
+}
+function select0(i){
+  cur0=i;hs0=0;A0=[0,0,0,0,0];H0=[];
+  document.getElementById("t0").style.background=css(GOALS[i].col);
+  document.getElementById("gcapT").textContent="🎯 목표: "+GOALS[i].name;
+  document.getElementById("gcapS").textContent="💧 총 "+sum5(GOALS[i].rec)+"방울로 만들 수 있어요";
+  chips0();upd0();
+  document.getElementById("msg0").textContent=done0[i]?"이미 성공한 색이에요. 다시 만들어 봐도 좋아요!":"물감을 눌러 섞어서 목표색을 만들어 보세요!";
+}
+function showPop(title,msg,hasNext){
+  document.getElementById("okT").textContent=title;
+  document.getElementById("okM").textContent=msg;
+  document.getElementById("okNext").classList.toggle("hide",!hasNext);
+  document.getElementById("okPop").classList.remove("hide");
+}
+function nextGoal(){
+  for(var k=1;k<=GOALS.length;k++){var i=(cur0+k)%GOALS.length;if(!done0[i]){select0(i);return}}
+}
+function upd0(){
+  var m=mixN(A0),mine=document.getElementById("m0");
+  document.getElementById("rc0").textContent=m?"내 레시피: "+recText(A0)+" (총 "+sum5(A0)+"방울)":"아직 섞은 물감이 없어요. 물감을 눌러 한 방울씩 넣어 보세요.";
+  mine.style.background=m?css(m):"transparent";
+  document.getElementById("m0n").textContent=m?"내가 섞은 색":"내가 섞은 색 (비어 있어요)";
+  var sim=0,msg=document.getElementById("msg0");
+  if(m){
+    var d=dd3(m,GOALS[cur0].col);sim=simPct(d);
+    if(d<=PASS){
+      if(!done0[cur0]){
+        done0[cur0]=true;var l=left0();prog0();chips0();
+        msg.textContent="🎉 성공! "+GOALS[cur0].name+" 완성!";
+        showPop("성공!",GOALS[cur0].name+" 완성! "+(l>0?l+"개 남았습니다.":"모두 성공했어요! 🎊 이제 진짜 물감으로 섞어 봐요."),l>0);
+      }else msg.textContent="✓ 이 색은 이미 성공했어요!";
+    }else msg.textContent=sim>=70?"거의 다 왔어요! 조금만 더 조절해 보세요.":"목표색과 비교해 보세요. 밝게 하려면 흰색, 어둡게 하려면 검정을 넣어요.";
+  }
+  document.getElementById("sc0").textContent="일치도 "+sim+"%";
+  document.getElementById("bar0").style.width=sim+"%";
+}
+function hintText(a,stage){
+  var c=a[0]>0,m=a[1]>0,y=a[2]>0,base;
+  if(c&&m&&y)base="시안, 마젠타, 옐로우를 모두 섞으면 갈색처럼 탁한 색이 돼요.";
+  else if(m&&y)base="마젠타와 옐로우를 섞으면 빨강~주황 계열이 돼요.";
+  else if(c&&y)base="시안과 옐로우를 섞으면 초록 계열이 돼요.";
+  else if(c&&m)base="시안과 마젠타를 섞으면 파랑~보라 계열이 돼요.";
+  else if(y)base="옐로우가 바탕이 되는 색이에요.";
+  else if(c)base="시안이 바탕이 되는 색이에요.";
+  else base="마젠타가 바탕이 되는 색이에요.";
+  if(a[3]>0)base+=" 흰색을 더하면 밝아져요.";
+  if(a[4]>0)base+=" 검정을 더하면 어두워져요.";
+  if(stage===0)return "💡 힌트 1/3 · "+base;
+  if(stage===1){
+    var idx=[0,1,2,3,4].filter(function(i){return a[i]>0}).sort(function(p,q){return a[q]-a[p]});
+    return "💡 힌트 2/3 · 많이 넣는 순서: "+idx.map(function(i){return PC[i].n}).join(" > ")+" (모두 합쳐 "+sum5(a)+"방울)";
+  }
+  return "💡 힌트 3/3 · 정답 레시피: "+recText(a)+" — 이대로 한 방울씩 넣어 보세요!";
+}
+function drop0(k){
+  if(sum5(A0)>=20){document.getElementById("msg0").textContent="너무 많이 넣었어요. 비우고 다시 해 봐요!";return}
+  var dz=document.getElementById("dz0"),d=document.createElement("div");
+  d.className="drop";d.style.background=css(PC[k].c);dz.appendChild(d);
+  void d.offsetWidth;d.style.top="45%";
+  setTimeout(function(){d.remove();H0.push(A0.slice());A0[k]++;upd0()},330);
+}
+(function build0(){
+  var pt=document.getElementById("pt0");
+  PC.forEach(function(p,i){
+    var b=document.createElement("button");
+    var sw=document.createElement("i");sw.style.background=css(p.c);
+    var t=document.createElement("span");t.textContent=p.n+(i===0?" (C)":i===1?" (M)":i===2?" (Y)":i===4?" (K)":"");
+    b.appendChild(sw);b.appendChild(t);b.addEventListener("click",function(){drop0(i)});pt.appendChild(b);
+  });
+  document.getElementById("undo0").addEventListener("click",function(){if(H0.length){A0=H0.pop();upd0()}});
+  document.getElementById("clr0").addEventListener("click",function(){
+    if(A0.some(function(v){return v>0}))H0.push(A0.slice());
+    A0=[0,0,0,0,0];upd0();
+  });
+  document.getElementById("hintBtn0").addEventListener("click",function(){
+    document.getElementById("msg0").textContent=hintText(GOALS[cur0].rec,hs0%3);hs0++;
+  });
+  document.getElementById("okClose").addEventListener("click",function(){document.getElementById("okPop").classList.add("hide")});
+  document.getElementById("okNext").addEventListener("click",function(){document.getElementById("okPop").classList.add("hide");nextGoal()});
+  prog0();select0(0);
+})();
+
+/* ---------- 저장 · 모음 ---------- */
+var LS="colorchips_site_v1",chips=[],memOnly=false,selSet={};
+function loadChips(){try{var v=localStorage.getItem(LS);chips=v?(JSON.parse(v)||[]):[]}catch(e){chips=[];memOnly=true}}
+function saveChips(){try{localStorage.setItem(LS,JSON.stringify(chips))}catch(e){memOnly=true}}
+function strOf(v,n){return String(v==null?"":v).slice(0,n)}
+function okColor(c){return /^rgb\(\d{1,3},\s?\d{1,3},\s?\d{1,3}\)$/.test(c)}
+function renderChips(){
+  var g=document.getElementById("gal");g.textContent="";
+  document.getElementById("empty").style.display=chips.length?"none":"block";
+  document.getElementById("store").textContent=memOnly?"⚠️ 이 브라우저는 저장을 막고 있어요. 창을 닫으면 사라지니 꼭 카드 이미지로 저장하세요.":"이 기기에만 저장돼요. 다른 기기에서는 보이지 않아요.";
+  chips.forEach(function(it){
+    var c=document.createElement("div");c.className="chip";
+    var sw=document.createElement("div");sw.className="c";sw.style.background=okColor(it.color)?it.color:"#ccc";
+    var t=document.createElement("div");t.className="t";
+    var b=document.createElement("b");b.textContent=it.name;
+    var q=document.createElement("div");q.className="q";q.textContent="Q. "+it.q;
+    var a=document.createElement("div");a.className="a";a.textContent=it.a;
+    var s2=document.createElement("small");s2.textContent=it.recipe+" · "+it.hex;
+    var s3=document.createElement("small");s3.textContent=it.imp?"불러온 작품":"";
+    var row=document.createElement("div");row.className="btns";
+    var st=document.createElement("button");st.textContent="📝 이야기 카드";
+    st.addEventListener("click",function(){downloadCard(it)});
+    var del=document.createElement("button");del.textContent="삭제";
+    del.addEventListener("click",function(){
+      uiConfirm("이 컬러칩을 삭제할까요?\n삭제하면 되돌릴 수 없어요.",function(){
+        chips=chips.filter(function(x){return x.id!==it.id});delete selSet[it.id];saveChips();renderChips();
+      });
+    });
+    row.appendChild(st);row.appendChild(del);
+    var ck=document.createElement("label");ck.className="ck";
+    var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!selSet[it.id];
+    cb.addEventListener("change",function(){if(cb.checked)selSet[it.id]=true;else delete selSet[it.id];updSel()});
+    ck.appendChild(cb);ck.appendChild(document.createTextNode("저장할 컬러칩으로 선택"));
+    [ck,b,q,a,s2,s3,row].forEach(function(x){t.appendChild(x)});
+    c.appendChild(sw);c.appendChild(t);g.appendChild(c);
+  });
+  updSel();
+}
+function updSel(){
+  var n=chips.filter(function(c){return selSet[c.id]}).length;
+  document.getElementById("saveSel").textContent="🖼️ 컬러칩 저장 ("+n+"개 선택)";
+}
+document.getElementById("save").addEventListener("click",function(){
+  if(!picked){uiAlert("먼저 색을 만들고 '이 색으로 정하기'를 눌러 주세요!");return}
+  var name=document.getElementById("nm").value.trim();
+  if(!name){uiAlert("색 이름을 지어 주세요!");return}
+  if(!selQ){uiAlert("추억 질문을 하나 골라 주세요!");return}
+  var ans=document.getElementById("ans").value.trim();
+  if(ans.length<5){uiAlert("내 이야기를 조금만 더 적어 주세요!");return}
+  chips.unshift({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),name:name,color:css(picked),hex:hex(picked),recipe:pickRecipe,q:selQ,a:ans});
+  saveChips();renderChips();
+  document.getElementById("nm").value="";document.getElementById("ans").value="";
+  selQ="";renderQs();
+  uiAlert("저장했어요! 아래 '내 컬러칩 모음'에서 카드 이미지로 저장할 수 있어요.");
+});
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  var lines=[];
+  String(text).split("\n").forEach(function(par){
+    var line="";
+    Array.from(par).forEach(function(ch){
+      if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch}else line+=ch;
+    });
+    lines.push(line);
+  });
+  var cut=lines.length>maxLines;lines=lines.slice(0,maxLines);
+  if(cut)lines[maxLines-1]=lines[maxLines-1].replace(/.{0,1}$/,"…");
+  lines.forEach(function(l,i){ctx.fillText(l,x,y+i*lh)});
+  return y+lines.length*lh;
+}
+function downloadCard(it){
+  var cvs=document.createElement("canvas");cvs.width=900;cvs.height=1200;
+  var c=cvs.getContext("2d"),F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillStyle="#faf7f2";c.fillRect(0,0,900,1200);
+  c.fillStyle="#ffffff";c.fillRect(30,30,840,1140);
+  c.fillStyle=okColor(it.color)?it.color:"#cccccc";
+  c.beginPath();
+  if(c.roundRect)c.roundRect(60,60,780,400,28);else c.rect(60,60,780,400);
+  c.fill();
+  c.textBaseline="top";
+  c.fillStyle="#2b2622";c.font="bold 54px "+F;
+  var y=wrapText(c,it.name,60,500,780,66,2);
+  c.fillStyle="#7a7069";c.font="26px "+F;
+  y=wrapText(c,it.recipe+"  ·  "+it.hex,60,y+8,780,36,2);
+  c.fillStyle="#e6ded3";c.fillRect(60,y+20,780,3);
+  c.fillStyle="#d9622b";c.font="bold 28px "+F;
+  y=wrapText(c,"Q. "+it.q,60,y+44,780,40,3);
+  c.fillStyle="#2b2622";c.font="30px "+F;
+  y=wrapText(c,it.a,60,y+16,780,44,8);
+  c.fillStyle="#7a7069";c.font="24px "+F;
+  c.fillText("🎨 나만의 색 연구소",60,1126);
+  cvs.toBlob(function(b){
+    if(!b){uiAlert("이미지를 만들지 못했어요.");return}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(it.name||"컬러칩")+".png";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  },"image/png");
+}
+
+/* ---------- 팬톤 스타일 컬러칩 ---------- */
+function rgbParts(it){
+  var m=/^rgb\((\d{1,3}),\s?(\d{1,3}),\s?(\d{1,3})\)$/.exec(it.color||"");
+  return m?[+m[1],+m[2],+m[3]]:[200,200,200];
+}
+function drawChip(c,x,y,sc,it){
+  var F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',rg=rgbParts(it);
+  var rc=String(it.recipe||"").replace("(마블링 평균색)","(마블링)");
+  c.save();c.translate(x,y);c.scale(sc,sc);
+  c.fillStyle="#ffffff";c.fillRect(0,0,600,800);
+  c.strokeStyle="#e4dfd8";c.lineWidth=2;c.strokeRect(1,1,598,798);
+  c.fillStyle="rgb("+rg[0]+","+rg[1]+","+rg[2]+")";c.fillRect(60,60,480,480);
+  c.textBaseline="top";
+  c.fillStyle="#2b2622";c.font="bold 36px "+F;
+  var yy=wrapText(c,it.name||"",60,572,480,44,2);
+  if(rc&&rc!=="-"){c.fillStyle="#7a7069";c.font="24px "+F;yy=wrapText(c,rc,60,yy+6,480,32,2)}
+  c.fillStyle="#b9b4ad";c.font="22px "+F;
+  c.fillText("HEX "+(it.hex||"")+"  ·  RGB "+rg.join(" "),60,yy+12);
+  c.restore();
+}
+function saveCanvas(cvs,filename){
+  cvs.toBlob(function(b){
+    if(!b){uiAlert("이미지를 만들지 못했어요.");return}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  },"image/png");
+}
+function downloadChip(it){
+  var cvs=document.createElement("canvas");cvs.width=1200;cvs.height=1600;
+  var c=cvs.getContext("2d");drawChip(c,0,0,2,it);
+  saveCanvas(cvs,(it.name||"컬러칩")+".png");
+}
+document.getElementById("saveSel").addEventListener("click",function(){
+  var list=chips.filter(function(c){return selSet[c.id]});
+  if(!list.length){uiAlert("저장할 컬러칩을 아래에서 체크해 주세요.");return}
+  list.forEach(function(it,i){setTimeout(function(){downloadChip(it)},i*600)});
+  document.getElementById("selHint").textContent=list.length+"장을 차례로 저장하고 있어요."+(list.length>1?" 브라우저가 여러 파일 저장을 물으면 '허용'을 눌러 주세요.":"");
+});
+document.getElementById("selAll").addEventListener("click",function(){chips.forEach(function(c){selSet[c.id]=true});renderChips()});
+document.getElementById("selNone").addEventListener("click",function(){selSet={};renderChips()});
+(function(){
+  if(/^https:\/\//i.test(HUB_URL)){var a=document.getElementById("hubBtn");a.href=HUB_URL;a.classList.remove("hide")}
+})();
+loadChips();renderChips();
+</script>
+</body>
+</html>
